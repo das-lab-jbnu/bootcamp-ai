@@ -1,5 +1,6 @@
 const NOTICES = window.BOOTCAMP_NOTICES || [];
-const NOTICE_CATEGORIES = ["전체", "언론보도", "프로그램 신청", "특강", "세미나"];
+const NOTICE_CATEGORIES = ["전체", "언론보도", "프로그램 신청", "특강·세미나·행사"];
+const EVENT_CATEGORIES = new Set(["특강", "세미나", "행사"]);
 let activeNoticeCategory = "전체";
 
 function renderNoticeFilters() {
@@ -27,7 +28,10 @@ function renderNotices() {
   const count = document.getElementById("notice-count");
   const empty = document.getElementById("notice-empty");
   const visible = NOTICES
-    .filter((notice) => activeNoticeCategory === "전체" || notice.category === activeNoticeCategory)
+    .filter((notice) => activeNoticeCategory === "전체"
+      || (activeNoticeCategory === "특강·세미나·행사"
+        ? EVENT_CATEGORIES.has(notice.category)
+        : notice.category === activeNoticeCategory))
     .sort((a, b) => b.date.localeCompare(a.date));
 
   list.replaceChildren();
