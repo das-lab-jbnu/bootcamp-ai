@@ -29,8 +29,92 @@
       <footer id="site-footer"></footer>
     </div>
 
+    <div id="results-sharing-popup" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/80 px-4 py-5">
+      <section
+        class="flex flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+        style="width: min(90vw, 720px, 62vh); max-height: calc(100vh - 2.5rem)"
+        role="dialog"
+        aria-modal="true"
+        aria-label="부트캠프 성과공유회 및 커리어 멘토링데이 포스터"
+      >
+        <a
+          href="./notices/detail.html?id=bootcamp-results-sharing-2026-12-03"
+          class="block min-h-0 overflow-y-auto focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-400"
+          aria-label="성과공유회 포스터를 눌러 상세 안내 보기"
+        ><img
+          src="./notices/files/bootcamp-results-sharing-2026-12-03.png"
+          alt="12월 3일 오후 1시 학생타운 4층 민주강당에서 열리는 부트캠프 성과공유회 및 커리어 멘토링데이. 자세한 안내 보기"
+          class="block h-auto w-full"
+        /></a>
+        <div class="grid shrink-0 grid-cols-2 border-t border-slate-200 bg-white text-sm font-semibold text-slate-700">
+          <button id="results-sharing-popup-hide-today" type="button" class="min-h-12 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">오늘 하루 보지 않기</button>
+          <button id="results-sharing-popup-close" type="button" class="min-h-12 border-l border-slate-200 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">닫기</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="lecture-popup" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/80 px-4 py-5">
+      <section
+        class="flex w-full max-w-md flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+        style="max-height: calc(100vh - 2.5rem)"
+        role="dialog"
+        aria-modal="true"
+        aria-label="78리서치랩 김경동 대표 초청 특강 포스터"
+      >
+        <a
+          href="./notices/detail.html?id=lecture-78researchlab-2026-11-25"
+          class="block min-h-0 overflow-y-auto focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-400"
+          aria-label="특강 포스터를 눌러 상세 안내 보기"
+        ><img
+          src="./notices/files/lecture-78researchlab-2026-11-25.jpg"
+          alt="78리서치랩 김경동 대표 초청 특강: OFFENSIVE SECURITY 및 AI 기술 동향, 11월 25일 15시 후생관 202호. 자세한 안내 보기"
+          class="block h-auto w-full"
+        /></a>
+        <div class="grid shrink-0 grid-cols-2 border-t border-slate-200 bg-white text-sm font-semibold text-slate-700">
+          <button id="lecture-popup-hide-today" type="button" class="min-h-12 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">오늘 하루 보지 않기</button>
+          <button id="lecture-popup-close" type="button" class="min-h-12 border-l border-slate-200 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">닫기</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="internship-popup" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/75 px-4 py-6">
+      <section
+        class="flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        style="max-height: calc(100vh - 3rem)"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="internship-popup-title"
+        aria-describedby="internship-popup-description"
+      >
+        <div class="bg-gradient-to-br from-[#002d56] to-[#0f172a] px-6 py-6 text-white sm:px-8">
+          <p class="text-sm font-bold tracking-widest text-cyan-200">2027 동계 인턴십</p>
+          <h2 id="internship-popup-title" class="mt-2 break-keep text-2xl font-extrabold leading-snug sm:text-3xl">참여학생 모집</h2>
+          <p id="internship-popup-description" class="mt-3 break-keep text-sm leading-6 text-blue-100">방산 AI 분야 참여기업에서 실무를 경험할 학생을 모집합니다.</p>
+        </div>
+        <div class="overflow-y-auto px-6 py-6 sm:px-8">
+          <p class="inline-flex rounded-full bg-amber-100 px-4 py-2 text-sm font-bold text-amber-900">신청 마감 · 11월 24일(화)</p>
+          <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+            <div class="rounded-lg bg-slate-50 p-4"><dt class="font-bold text-slate-900">모집기업</dt><dd class="mt-1 text-slate-700">크라우드웍스 2명 · 인피닉 2명</dd></div>
+            <div class="rounded-lg bg-slate-50 p-4"><dt class="font-bold text-slate-900">인턴십 기간</dt><dd class="mt-1 text-slate-700">2027년 1월~2월</dd></div>
+            <div class="rounded-lg bg-slate-50 p-4"><dt class="font-bold text-slate-900">지원금</dt><dd class="mt-1 text-slate-700">학생 1인당 월 210만 원</dd></div>
+            <div class="rounded-lg bg-slate-50 p-4"><dt class="font-bold text-slate-900">지원 자격</dt><dd class="mt-1 text-slate-700">중급 프로그램 이수 완료 또는 이수 중</dd></div>
+          </dl>
+          <p class="mt-5 break-keep text-sm leading-6 text-slate-600">신청서를 작성해 이메일로 제출해 주세요. 카드뉴스와 신청서 파일은 상세 안내에서 확인할 수 있습니다.</p>
+          <a
+            href="./notices/detail.html?id=winter-internship-2027"
+            class="mt-5 flex min-h-12 items-center justify-center rounded-lg bg-blue-900 px-5 py-3 text-center font-bold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          >모집 안내·신청서 보기 →</a>
+        </div>
+        <div class="grid shrink-0 grid-cols-2 border-t border-slate-200 bg-white text-sm font-semibold text-slate-700">
+          <button id="internship-popup-hide-today" type="button" class="min-h-12 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">오늘 하루 보지 않기</button>
+          <button id="internship-popup-close" type="button" class="min-h-12 border-l border-slate-200 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">닫기</button>
+        </div>
+      </section>
+    </div>
+
     <script src="./assets/js/data.js"></script>
     <script src="./assets/js/common.js"></script>
+    <script src="./assets/js/internship-popup.js" defer></script>
     <script>
       const data = window.BOOTCAMP_DATA;
       document.getElementById("hero-message").textContent = data.heroMessage;
