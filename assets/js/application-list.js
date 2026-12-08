@@ -44,12 +44,12 @@
         "접수 상태를 불러오지 못했습니다. 잠시 후 페이지를 새로고침해주세요.";
     }
     document.querySelectorAll("[data-local-application-status]").forEach((status) => {
-      status.textContent = "상태확인중";
+      status.textContent = "상태 확인 실패";
       status.classList.remove("bg-emerald-600", "bg-blue-700", "bg-amber-600");
       status.classList.add("bg-slate-500");
     });
     document.querySelectorAll("[data-local-application-link]").forEach((button) => {
-      button.textContent = "확인중";
+      button.textContent = "확인 불가";
       button.disabled = true;
       button.setAttribute("aria-disabled", "true");
     });
@@ -83,8 +83,8 @@
     const article = button.closest("article");
     if (!Object.prototype.hasOwnProperty.call(settings.programs, programSlug)) {
       const status = article?.querySelector("[data-local-application-status]");
-      if (status) status.textContent = "상태 확인 중";
-      button.textContent = "상태 확인 중";
+      if (status) status.textContent = "상태 확인 불가";
+      button.textContent = "확인 불가";
       button.disabled = true;
       button.setAttribute("aria-disabled", "true");
       return;
@@ -92,6 +92,7 @@
     const publiclyOpen = settings.programs[programSlug] === true;
     const programOpen = publiclyOpen || liveTestMode;
     setCardPalette(article, publiclyOpen);
+    article?.classList.toggle("application-card--open", publiclyOpen);
     const status = article?.querySelector(
       "[data-local-application-status]"
     );
@@ -115,7 +116,7 @@
       "cursor-not-allowed", "bg-slate-400", "bg-blue-200", "bg-emerald-200",
       "text-blue-800", "text-emerald-800"
     );
-    link.classList.add("bg-emerald-700", "hover:bg-emerald-800", "text-white");
+    link.classList.add("application-card__apply-link", "bg-emerald-700", "hover:bg-emerald-800", "text-white");
     if (liveTestMode) {
       targetUrl.searchParams.set("liveTest", "1");
       targetUrl.searchParams.set("testKey", testKey);
