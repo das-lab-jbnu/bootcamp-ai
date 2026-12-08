@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>방산 AI 부트캠프 학생관리</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="loginView" class="login-shell">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">DAI</div>
+      <p class="eyebrow">LOCAL ADMIN</p>
+      <h1>학생관리 시스템</h1>
+      <p class="muted">이 프로그램은 현재 PC에서만 접속할 수 있습니다.</p>
+      <label>
+        관리자 비밀번호
+        <input id="loginPassword" type="password" autocomplete="current-password" required autofocus>
+      </label>
+      <button class="button primary wide" type="submit">로그인</button>
+      <p id="loginMessage" class="form-message"></p>
+      <div id="setupHint" class="setup-hint hidden"></div>
+    </form>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark small">DAI</div>
+        <div><strong>학생관리</strong><span>방산 AI 부트캠프</span></div>
+      </div>
+      <nav>
+        <button class="nav-item active" data-page="dashboard"><span>▦</span>대시보드</button>
+        <button class="nav-item" data-page="students"><span>◎</span>학생 관리</button>
+        <button class="nav-item" data-page="benefits"><span>₩</span>장학금·마일리지</button>
+        <button class="nav-item" data-page="portal"><span>↗</span>홈페이지 연동</button>
+        <button class="nav-item" data-page="imports"><span>⇩</span>시트 이관</button>
+        <button class="nav-item" data-page="reviews"><span>△</span>충돌 검토</button>
+        <button class="nav-item" data-page="database"><span>◫</span>DB 구조</button>
+        <button class="nav-item" data-page="data"><span>♲</span>데이터 관리</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="dbIndicator" class="status-dot"></span>
+        <span>로컬 MySQL</span>
+        <button id="logoutButton" class="text-button">로그아웃</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">2026 학생 데이터 통합관리</p>
+          <h1 id="pageTitle">대시보드</h1>
+        </div>
+        <span class="privacy-badge">로컬 전용 · 외부 공개 금지</span>
+      </header>
+
+      <section id="page-dashboard" class="page active">
+        <div id="metricCards" class="metric-grid"></div>
+        <div class="dashboard-grid">
+          <article class="panel span-2">
+            <div class="panel-header"><div><h2>소속별 학생</h2><p>현재 활성 학생 기준</p></div></div>
+            <div id="institutionChart" class="bar-chart empty-state">데이터를 불러오는 중입니다.</div>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><h2>이수 현황</h2><p>확정된 단계별 이수자</p></div></div>
+            <div id="completionChart" class="mini-chart"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><h2>수강 상태</h2><p>등록·수강·이수·취소</p></div></div>
+            <div id="enrollmentChart" class="mini-chart"></div>
+          </article>
+          <article class="panel span-2">
+            <div class="panel-header"><div><h2>최근 이관 기록</h2><p>원본 파일과 탭별 처리 결과</p></div></div>
+            <div id="recentImports"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="page-students" class="page">
+        <article class="panel">
+          <div class="toolbar">
+            <form id="studentSearchForm" class="search-form">
+              <input id="studentSearch" type="search" placeholder="학생 기본정보·신청·수강·이수·AI 서비스·추가 항목 통합검색">
+              <button class="button secondary" type="submit">통합검색</button>
+              <button id="toggleStudentFiltersButton" class="button secondary" type="button">상세 필터</button>
+            </form>
+            <div class="button-row"><button id="exportStudentsButton" class="button secondary" type="button">Excel 추출</button><button id="trashStudentsButton" class="button secondary">휴지통 보기</button><button id="newStudentButton" class="button primary">학생 추가</button></div>
+          </div>
+          <div id="studentFilterPanel" class="student-filter-panel hidden">
+            <div class="student-filter-heading">
+              <div><strong>상세 필터</strong><span id="studentFilterLogicHelp">모든 조건을 동시에 만족하는 학생만 표시합니다.</span></div>
+              <div class="student-filter-heading-actions">
+                <label class="student-filter-logic" for="studentFilterLogic">
+                  조건 결합
+                  <select id="studentFilterLogic">
+                    <option value="AND">모두 만족 (AND)</option>
+                    <option value="OR">하나 이상 만족 (OR)</option>
+                  </select>
+                </label>
+                <button id="addStudentFilterButton" class="button secondary" type="button">조건 추가</button>
+              </div>
+            </div>
+            <div id="studentFilterRows" class="student-filter-rows"></div>
+            <div class="student-filter-actions">
+              <div id="studentFilterSummary" class="muted"></div>
+              <button id="resetStudentFiltersButton" class="button secondary" type="button">초기화</button>
+              <button id="applyStudentFiltersButton" class="button primary" type="button">필터 적용</button>
+            </div>
+          </div>
+          <div id="studentFinanceControls" class="list-controls"></div>
+          <div id="studentQueryMessage" role="alert" hidden></div>
+          <p class="list-help">예: 마일리지 150점 이상 · 기지급 120만원 · 예상장학금 150만원. 금액 필터의 최소·최대값은 해당 항목에만 적용됩니다.</p>
+          <div class="student-list-controls">
+            <div class="student-page-size">
+              <label for="studentPageSize">한 페이지</label>
+              <select id="studentPageSize">
+                <option value="10">10명</option>
+                <option value="30" selected>30명</option>
+                <option value="50">50명</option>
+                <option value="100">100명</option>
+              </select>
+            </div>
+            <div id="studentCount" class="table-summary"></div>
+            <div class="button-row student-bulk-actions">
+              <span id="selectedStudentCount" class="selected-count">0명 선택</span>
+              <button id="selectMatchingStudents" class="button secondary" type="button">검색 결과 전체 선택</button>
+              <button id="bulkDeactivateStudentsButton" class="button danger" type="button" disabled>선택 비활성화</button>
+              <button id="bulkRestoreStudentsButton" class="button secondary hidden" type="button" disabled>선택 복구</button>
+              <button id="bulkDeleteStudentsButton" class="button danger hidden" type="button" disabled>선택 영구 삭제</button>
+            </div>
+          </div>
+          <div id="scholarshipPolicySummary" class="benefit-policy-summary hidden"></div>
+          <div class="table-wrap">
+            <table class="student-list-table">
+              <colgroup>
+                <col class="student-col-select">
+                <col class="student-col-sequence">
+                <col class="student-col-name">
+                <col class="student-col-number">
+                <col class="student-col-affiliation">
+                <col class="student-col-email">
+                <col class="student-col-metric"><col class="student-col-metric"><col class="student-col-metric">
+                <col class="student-col-metric"><col class="student-col-metric"><col class="student-col-metric">
+                <col class="student-col-mileage">
+                <col class="student-col-scholarship">
+                <col class="student-col-scholarship-paid">
+                <col class="student-col-action">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th class="select-column" rowspan="2"><input id="selectAllStudents" class="student-select" type="checkbox" aria-label="현재 페이지 전체 선택"></th>
+                  <th class="student-sequence-header" rowspan="2">번호</th>
+                  <th rowspan="2">성명</th><th rowspan="2">학번</th><th rowspan="2">소속</th><th rowspan="2">이메일</th>
+                  <th class="student-column-group" colspan="3">수강</th><th class="student-column-group student-completion-start" colspan="3">이수</th>
+                  <th class="student-mileage-header" rowspan="2">마일리지</th>
+                  <th class="student-scholarship-header" rowspan="2">점수 기준<br>예상 장학금</th>
+                  <th class="student-scholarship-paid-header" rowspan="2" title="DB에서 지급 완료로 등록된 금액의 합계입니다. 지급내역 미등록은 실제 미지급을 뜻하지 않습니다.">기지급 장학금</th><th rowspan="2"></th>
+                </tr>
+                <tr class="student-column-levels">
+                  <th>초급</th><th>중급</th><th>고급</th><th class="student-completion-start">초급</th><th>중급</th><th>고급</th>
+                </tr>
+              </thead>
+              <tbody id="studentRows"></tbody>
+            </table>
+          </div>
+          <div id="studentPagination" class="pagination"></div>
+        </article>
+      </section>
+
+      <section id="page-benefits" class="page">
+        <article class="panel">
+          <div class="panel-header"><div><h2>장학금·마일리지 관리</h2><p>마일리지는 누적 유지 · 장학금은 학생당 사업 전체 누적 150만원</p></div></div>
+          <form id="benefitSearchForm" class="search-form"><input id="benefitSearch" type="search" placeholder="성명·학번·이메일, 마일리지 150점 이상, 기지급 120만원"><button class="button secondary">검색</button></form>
+          <div id="benefitListControls" class="list-controls"></div>
+          <div id="benefitSetup"></div><div id="benefitOverview"></div><div id="benefitPagination" class="pagination"></div>
+        </article>
+      </section>
+
+      <section id="page-portal" class="page">
+        <article class="panel">
+          <div class="panel-header"><div><h2>홈페이지 연동</h2><p id="portalStatus">연결 상태 확인 중</p></div><div class="button-row"><button id="portalReload" class="button secondary" type="button">새로고침</button><button id="portalRecover" class="button secondary" type="button">기존 반영 결과 확인</button><button id="portalPreviewButton" class="button primary" type="button" disabled>변경사항 미리보기</button></div></div>
+          <p>학생정보·마일리지·지급내역은 DB에서 관리하고, 이 화면에서는 변경된 자료의 연결·반영 상태만 관리합니다.</p>
+          <div id="portalFlowNotice" class="notice warning" hidden><strong>관리앱 서버 재실행이 필요합니다.</strong><span>새 코드를 적용하려면 이 폴더의 start-admin.cmd로 서버를 다시 실행한 뒤 Ctrl+F5를 눌러주세요.</span></div>
+          <details id="portalConnectionSettings"><summary>홈페이지 연결 설정</summary><p class="fine-print">연결키는 실행 중 메모리에만 보관합니다. 기존 배포 주소와 MILEAGE_PORTAL_SECRET을 사용합니다.</p>
+            <form id="portalConnectionForm" class="stack-form"><label>Apps Script 배포 주소<input id="portalEndpoint" type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label><label>연결키<input id="portalSecret" type="password" autocomplete="off" required minlength="64" maxlength="64"></label><div class="button-row"><button type="button" id="portalGenerate" class="button secondary">연결키 생성</button><button type="button" id="portalCopyKey" class="button secondary">연결키 복사</button><button class="button primary">연결 확인·적용</button></div></form>
+          </details>
+          <div id="portalSummary" class="portal-summary"></div>
+          <section id="portalJob" class="portal-job" hidden aria-live="polite"><strong id="portalJobMessage"></strong><progress id="portalJobProgress" max="1" value="0"></progress><button id="portalResumeJob" type="button" class="button secondary" hidden>기존 작업 재개</button><p class="fine-print">서버가 실행 중이면 화면을 닫아도 작업은 계속됩니다. 서버 재실행 후에는 연결 설정을 완료하면 미완료 작업을 재개합니다.</p></section>
+        </article>
+        <article class="panel">
+          <div class="panel-header"><div><h2>DB 학생별 반영 상태</h2><p>DB에서 승인된 점수와 지급 완료 기록을 사용합니다. 홈페이지용 재확인 체크는 필요 없습니다.</p></div></div>
+          <label class="portal-state-filter">반영 상태<select id="portalStateFilter"><option value="ALL">전체 학생</option><option value="NEEDS_SYNC">연결·반영 필요</option><option value="SYNCED">반영 완료</option><option value="EMAIL_REVIEW">이메일 확인 필요</option><option value="ACCOUNT_RETRY">계정 연결 재확인</option><option value="BLOCKED">조회 차단</option></select></label>
+          <div id="portalListControls" class="list-controls"></div><div id="portalListSummary" class="table-summary"></div>
+          <div class="button-row"><button id="portalSelectAll" class="button secondary" type="button">검색 결과 전체 선택</button><button id="portalClearSelection" class="text-button" type="button">선택 해제</button><span id="portalSelectionCount">0명 선택</span><button id="portalSelectedPreviewButton" class="button secondary" type="button" disabled>선택 학생 미리보기</button></div>
+          <div id="portalLinks" class="table-wrap"></div><div id="portalLinksPagination" class="pagination"></div>
+        </article>
+        <article class="panel"><details id="portalRequestsSection"><summary>이메일 확인·계정 연결 신청 <span id="portalRequestCount">0건</span></summary><p>DB 이메일이 없거나 학생이 연결 신청을 한 경우, 기존 연락처·학생증 등으로 본인을 확인한 뒤 승인합니다. DB에 없는 학생은 기본정보를 먼저 등록·대조해주세요.</p><div class="button-row"><button id="portalRefreshRequests" class="button secondary" type="button">홈페이지 신청 불러오기</button><button id="portalManualLink" class="button secondary" type="button">담당자 이메일 확인·연결</button></div><div id="portalRequests" class="table-wrap"></div></details></article>
+        <article class="panel"><details id="portalMailSection"><summary>계정 연결 안내메일 발송 기록</summary><p>발신: defenseai01@jbnu.ac.kr · 설정 이후 접수된 신청의 접수·승인·반려 안내입니다. 계정 연결과 마일리지 반영은 별개입니다.</p><div class="button-row"><button id="portalMailReload" class="button secondary" type="button">발송 기록 확인</button><button id="portalMailRetry" class="button secondary" type="button">전달 대기·실패 건 재시도</button></div><p id="portalMailStatus">발송 기록 확인을 눌러주세요.</p><div id="portalMailHistory" class="table-wrap"></div></details></article>
+        <article class="panel"><details id="portalHistorySection"><summary>홈페이지 반영 이력</summary><form id="portalHistorySearchForm" class="search-form"><input id="portalHistorySearch" type="search" placeholder="학생 성명·학번 또는 반영 버전 검색"><button class="button secondary">이력 검색</button></form><div id="portalHistory" class="table-wrap"></div><div id="portalHistoryPagination" class="pagination"></div></details></article>
+      </section>
+      <section id="page-imports" class="page">
+        <div class="notice warning">
+          <strong>안전한 이관 방식</strong>
+          <span>Google Sheet 원본을 직접 수정하지 않습니다. 각 시트를 Excel(.xlsx)로 내려받아 먼저 미리보기한 후 이관하세요.</span>
+        </div>
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-header"><div><h2>Google Sheet 가져오기</h2><p>원본 행과 DB 연결 기록이 함께 보존됩니다.</p></div></div>
+            <form id="importForm" class="stack-form">
+              <div class="form-grid import-metadata-grid">
+                <label>기준연도
+                  <input id="referenceYear" name="referenceYear" type="number" min="2000" max="2100" value="2026" required>
+                </label>
+                <label>데이터 묶음명
+                  <input id="dataBundleName" name="dataBundleName" maxlength="250" placeholder="예: 2026년 경진대회·초급과정 접수" required>
+                </label>
+              </div>
+              <label>가져오기 메모 <span class="muted">(선택)</span>
+                <input id="importNote" name="importNote" maxlength="1000" placeholder="예: 9월 22일 기준 최종본">
+              </label>
+              <label><span class="field-label">Excel 파일 <span class="muted">(파일명은 영문으로 작성해주세요)</span></span>
+                <input id="importFile" name="file" type="file" accept=".xlsx" required>
+              </label>
+              <div class="button-row">
+                <button class="button secondary" type="submit">1. 파일 분석</button>
+                <button id="validateImportButton" class="button secondary" type="button" disabled>2. 이관 전 검증</button>
+                <button id="executeImportButton" class="button primary" type="button" disabled>3. DB에 이관</button>
+              </div>
+            </form>
+            <p class="fine-print">원본 파일명은 자동 저장됩니다. 탭마다 데이터 분류와 정식 이관·원본만 보관·제외를 선택하고 헤더와 열 연결을 확인해야 합니다. 검증을 통과하기 전에는 DB 이관 버튼이 활성화되지 않습니다.</p>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><h2>파일 미리보기</h2><p>인식한 탭·헤더·행 수</p></div><button id="reanalyzeImportButton" class="button secondary hidden" type="button">헤더·열 다시 분석</button></div>
+            <div id="importValidationSummary" class="hidden"></div>
+            <div id="importPreview" class="empty-state">파일을 선택하고 미리보기를 실행해주세요.</div>
+          </article>
+        </div>
+        <article class="panel space-top">
+          <div class="panel-header"><div><h2>업로드 실행 이력</h2><p>파일 한 번 업로드한 단위로 이관·롤백합니다.</p></div></div>
+          <div id="importHistory"></div>
+        </article>
+      </section>
+
+      <section id="page-reviews" class="page">
+        <div class="notice info"><strong>자동 병합하지 않는 항목</strong><span>동명이인, 학번·이메일 충돌, 기존 성명 불일치는 직접 확인 후 처리합니다.</span></div>
+        <article class="panel">
+          <div class="panel-header"><div><h2>충돌 검토</h2><p>병합 시 중복 학생 마스터와 최초 이관 분류·열 연결을 대표 학생에게 통합합니다.</p></div><button id="repairResolvedReviewsButton" class="button secondary" type="button">기존 병합·중복학생 보완</button></div>
+          <div id="reviewList" class="review-list"></div>
+        </article>
+      </section>
+
+      <section id="page-database" class="page">
+        <article class="panel">
+          <div class="panel-header"><div><h2>데이터베이스 구조</h2><p>테이블 및 조회 View 목록</p></div></div>
+          <div id="databaseSummary" class="database-grid"></div>
+        </article>
+      </section>
+
+      <section id="page-data" class="page">
+        <div id="dataManagementMetrics" class="metric-grid"></div>
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-header"><div><h2>학생 데이터 삭제 단계</h2><p>복구 가능 여부와 연결 이력을 먼저 확인합니다.</p></div></div>
+            <ol class="management-steps">
+              <li><strong>비활성화</strong><span>일반 목록에서 숨기고 모든 기록을 보존합니다.</span></li>
+              <li><strong>휴지통 복구</strong><span>비활성화한 학생을 다시 활성화합니다.</span></li>
+              <li><strong>영구 삭제</strong><span>연결된 신청·수강·이수 기록이 없는 학생만 제거합니다.</span></li>
+              <li><strong>개인정보 삭제</strong><span>이력을 남기되 식별정보를 익명화합니다. 이수증·장학금이 있으면 차단됩니다.</span></li>
+            </ol>
+          </article>
+          <article class="panel danger-panel">
+            <div class="panel-header"><div><h2>테스트 DB 전체 초기화</h2><p>기본 활동 종류와 AI 서비스만 남기고 모든 업무 데이터를 삭제합니다.</p></div></div>
+            <p class="fine-print">이 기능은 실제 운영 DB에서 사용하면 안 됩니다. `.env`의 <code>ENABLE_TEST_RESET</code>을 잠시 <code>true</code>로 바꾸고 프로그램을 재시작한 경우에만 실행됩니다.</p>
+            <button id="resetTestDataButton" class="button danger" disabled>테스트 데이터 전체 삭제</button>
+            <p id="resetTestDataStatus" class="form-message"></p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="studentExportDialog" class="compact-dialog">
+    <form id="studentExportForm" class="dialog-card">
+      <div class="dialog-header">
+        <div><p class="eyebrow">EXCEL EXPORT</p><h2>학생 정보 Excel 추출</h2></div>
+        <button type="button" class="icon-button" data-close-export aria-label="닫기">×</button>
+      </div>
+      <div class="notice info"><strong>학생 기본정보와 연락처 이력은 항상 포함됩니다.</strong><span>아래의 통합 분류 중 필요한 항목만 선택하면 관련 정보가 Excel 시트로 생성됩니다.</span></div>
+      <label>추출 범위
+        <select id="studentExportScope">
+          <option value="ALL">전체 활성 학생</option>
+          <option value="SEARCH">현재 검색 결과</option>
+          <option value="SELECTED">현재 선택한 학생</option>
+        </select>
+      </label>
+      <div class="export-option-grid">
+        <label><input type="checkbox" value="APPLICATION"> 신청·접수</label>
+        <label><input type="checkbox" value="LEARNING"> 교육·수강</label>
+        <label><input type="checkbox" value="COMPLETION"> 이수·이수증</label>
+        <label><input type="checkbox" value="ACTIVITY"> 활동·행사</label>
+        <label><input type="checkbox" value="BENEFIT"> 장학금·마일리지</label>
+        <label><input type="checkbox" value="AI_SERVICE"> AI 서비스</label>
+        <label><input type="checkbox" value="DOCUMENT"> 동의·제출서류</label>
+        <label><input type="checkbox" value="OUTCOME"> 진로·성과</label>
+        <label><input type="checkbox" value="OTHER"> 기타</label>
+      </div>
+      <p id="studentExportMessage" class="form-message"></p>
+      <div class="dialog-actions simple-actions">
+        <span></span><button type="button" class="button secondary" data-close-export>취소</button>
+        <button id="executeStudentExportButton" type="submit" class="button primary">Excel 파일 만들기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="studentDialog">
+    <form id="studentForm" class="dialog-card">
+      <div class="dialog-header">
+        <div><p class="eyebrow">STUDENT RECORD</p><h2 id="studentDialogTitle">학생 추가</h2></div>
+        <button id="closeStudentDialog" type="button" class="icon-button" aria-label="닫기">×</button>
+      </div>
+      <input id="studentId" type="hidden">
+      <div class="form-grid">
+        <label><span class="field-label">성명 <span class="required">필수</span></span><input id="studentName" required maxlength="100"></label>
+        <label>학번<input id="studentNumber" maxlength="32"></label>
+        <label>대학명<input id="institutionName" placeholder="예: 전북대학교"></label>
+        <label>소속 학과<input id="departmentName"></label>
+        <label>이메일<input id="studentEmail" type="email"></label>
+        <label>전화번호<input id="studentPhone" inputmode="numeric" placeholder="하이픈 없이 숫자만"></label>
+        <label>성별<select id="genderCode"><option value="">미입력</option><option value="MALE">남성</option><option value="FEMALE">여성</option></select></label>
+        <label>생년월일<input id="birthDate" type="date"></label>
+        <label>학년<input id="gradeLabel" placeholder="예: 3학년"></label>
+        <label>수업연한<input id="courseYears" type="number" min="1" max="20"></label>
+        <label>입학연월<input id="admissionMonth" type="month"></label>
+        <label>졸업 예정연월<input id="graduationMonth" type="month"></label>
+        <label>학적 상태<select id="academicStatus"><option value="UNKNOWN">미확인</option><option value="ENROLLED">재학</option><option value="LEAVE">휴학</option><option value="GRADUATED">졸업</option><option value="COMPLETED">수료</option></select></label>
+      </div>
+      <section id="studentRelatedDetails" class="student-related hidden">
+        <div class="student-related-heading">
+          <div><h3>관련 정보</h3><span>입력된 항목만 표시되며 같은 관리 항목과 값은 한 건으로 묶어 표시합니다.</span></div>
+          <div class="button-row related-add-actions">
+            <button class="row-action" type="button" data-add-related="APPLICATION">신청·접수 추가</button>
+            <button class="row-action" type="button" data-add-related="ENROLLMENT">수강 과목 추가</button>
+            <button class="row-action" type="button" data-add-related="COMPLETION">이수 내역 추가</button>
+          </div>
+        </div>
+        <div id="studentRelatedSections" class="student-related-sections"></div>
+        <div id="studentBenefitDetails" class="benefit-details"></div>
+      </section>
+      <p id="studentFormMessage" class="form-message"></p>
+      <div class="dialog-actions">
+        <button id="deleteStudentButton" type="button" class="button danger hidden">학생 비활성화</button>
+        <button id="anonymizeStudentButton" type="button" class="button danger hidden">개인정보 삭제</button>
+        <span></span>
+        <button type="button" class="button secondary" data-close-dialog>취소</button>
+        <button type="submit" class="button primary">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="relatedRecordDialog" class="compact-dialog">
+    <form id="relatedRecordForm" class="dialog-card">
+      <div class="dialog-header">
+        <div><p class="eyebrow">RELATED RECORD</p><h2 id="relatedRecordTitle">관련 정보 추가</h2></div>
+        <button type="button" class="icon-button" data-close-related aria-label="닫기">×</button>
+      </div>
+      <input id="relatedRecordType" type="hidden">
+      <input id="customFieldValueId" type="hidden">
+      <div id="relatedRecordFields" class="form-grid"></div>
+      <p id="relatedRecordMessage" class="form-message"></p>
+      <div class="dialog-actions simple-actions">
+        <span></span><button type="button" class="button secondary" data-close-related>취소</button>
+        <button id="saveRelatedRecordButton" type="submit" class="button primary">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="benefitDialog" class="compact-dialog">
+    <form id="benefitForm" class="dialog-card">
+      <div class="dialog-header"><h2 id="benefitDialogTitle"></h2><button type="button" class="icon-button" data-benefit-close aria-label="닫기">×</button></div>
+      <div id="benefitFormFields" class="form-grid"></div><div id="benefitFormExtra"></div>
+      <p id="benefitFormMessage" class="form-message"></p>
+      <div class="dialog-actions simple-actions"><span></span><button type="button" class="button secondary" data-benefit-close>취소</button><button id="benefitSave" class="button primary">저장</button></div>
+    </form>
+  </dialog>
+  <dialog id="portalPreviewDialog" class="portal-dialog"><article class="dialog-card"><div class="dialog-header"><h2>DB 변경사항 반영 미리보기</h2><button type="button" class="button secondary" data-portal-close="#portalPreviewDialog">닫기</button></div><div id="portalPreview" class="table-wrap"></div><div class="dialog-actions simple-actions"><span></span><button id="portalPublish" type="button" class="button primary" disabled>연결·반영 실행</button></div></article></dialog>
+  <dialog id="portalStudentDialog" class="portal-dialog"><article class="dialog-card"><div class="dialog-header"><h2>학생별 DB·홈페이지 반영 상태</h2><button type="button" class="button secondary" data-portal-close="#portalStudentDialog">닫기</button></div><div id="portalStudentDetails" class="table-wrap"></div></article></dialog>
+  <dialog id="portalLinkDialog" class="portal-dialog"><article class="dialog-card"><div class="dialog-header"><h2>이메일 본인 확인·연결</h2><button type="button" class="button secondary" data-portal-close="#portalLinkDialog">닫기</button></div><p>이메일이 없는 학생 또는 계정 연결 신청자를 확인하는 예외 처리입니다. 점수와 지급내역은 이곳에서 수정하지 않습니다.</p><div class="search-form"><input id="portalStudentSearch" type="search" placeholder="성명 또는 학번"><button id="portalStudentSearchButton" type="button" class="button secondary">학생 검색</button></div><form id="portalLinkForm" class="stack-form"><input name="requestId" type="hidden"><div class="form-grid"><label>DB 학생<select name="studentId" required><option value="">학생을 검색해주세요</option></select></label><label>조회용 이메일<input name="email" type="email" required></label></div><label>본인 확인 방법·근거<input name="identityEvidence" required maxlength="1000" placeholder="기존 연락처로 신청 의사 확인 / 학생증 대면 확인"></label><label class="benefit-check"><input name="identityConfirmed" type="checkbox" required>기존 DB 학생과 신청자 본인을 확인했습니다.</label><p class="fine-print">기존 연결 이메일 변경은 먼저 기존 조회를 차단한 뒤 확인·연결합니다. DB 대표 이메일과 다르면 자동 반영을 보류합니다.</p><button class="button primary">이메일 연결 승인·저장</button></form></article></dialog>
+
+  <div id="toast" class="toast hidden"></div>
+  <dialog id="portalHistoryDialog"><article class="dialog-card"><div class="dialog-header"><h2>홈페이지 반영 상세 기록</h2><button id="portalHistoryClose" class="button secondary" type="button">닫기</button></div><div id="portalHistoryDetails"></div></article></dialog>
+  <script src="/list-tools.js" defer></script>
+  <script src="/list-controls.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/benefits.js" defer></script>
+  <script src="/portal.js" defer></script>
+</body>
+</html>

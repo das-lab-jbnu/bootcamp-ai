@@ -151,11 +151,11 @@ const StudentBenefits = (() => {
       });
     });
 
-    activateServiceTab("certificate", false);
+    activateServiceTab(new URLSearchParams(window.location.search).get("service") === "mileage" ? "mileage" : "certificate", false);
   }
 
   function activateServiceTab(service, shouldFocus) {
-    if (!SERVICE_KEYS.includes(service)) return;
+    if (![...SERVICE_KEYS, "mileage"].includes(service)) return;
 
     document.querySelectorAll(SELECTORS.tabs).forEach((tab) => {
       const isActive = tab.dataset.benefitsTab === service;

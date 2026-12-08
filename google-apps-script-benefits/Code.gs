@@ -344,6 +344,9 @@ function doPost(e) {
   try {
     const payload = parsePayload_(e);
     const action = String(payload.action || "").trim();
+    if (action.indexOf("portal") === 0 || ["sendMileageCode", "verifyMileageCode", "getMileage", "requestMileageLink"].indexOf(action) >= 0) {
+      return jsonResponse_(mpDispatch_(payload));
+    }
 
     if (action === "sendCode") {
       return jsonResponse_(sendVerificationCode_(payload.email));
