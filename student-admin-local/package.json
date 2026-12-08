@@ -1,0 +1,23 @@
+{
+  "name": "bootcamp-student-admin-local",
+  "version": "0.1.0",
+  "private": true,
+  "description": "전북대학교 방산 AI 부트캠프 로컬 학생관리 관리자 도구",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check src/db.js && node --check src/categories.js && node --check src/migration.js && node --check src/scholarship.js && node --check src/benefit-policy.js && node --check src/benefits.js && node --check src/portal.js && node --check public/app.js && node --check public/benefits.js && node --check public/portal.js && node --check scripts/migrate-benefits.js && node --check scripts/migrate-portal.js && node --check public/list-tools.js && node --check public/list-controls.js && node --check src/finance-query.js && node --check public/portal-batch.js && node --check src/portal-sync.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.2",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.2",
+    "mysql2": "^3.15.1",
+    "read-excel-file": "^9.3.10"
+  }
+}

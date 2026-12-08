@@ -445,6 +445,107 @@ body.apply-modal-open {
   }
 }
 
+/* 접수가 실제로 열려 있는 카드에만 색이 천천히 바뀌는 네온 강조를 적용합니다. */
+.application-card--open {
+  border: 1px solid #34d399;
+  border-top-width: 2px;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3),
+    0 0 14px rgba(16, 185, 129, 0.22),
+    0 0 32px rgba(16, 185, 129, 0.1);
+  animation: application-card-neon 8s ease-in-out infinite;
+}
+
+.application-card--open [data-local-application-status] {
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.65),
+    0 0 12px rgba(16, 185, 129, 0.55);
+  animation: application-action-neon 8s ease-in-out infinite;
+}
+
+.application-card--open .application-card__apply-link {
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.32);
+  animation: application-action-neon 8s ease-in-out infinite;
+}
+
+.application-card--open [data-application-course-label],
+.application-card--open [data-application-syllabus-link] {
+  animation: application-secondary-neon 8s ease-in-out infinite;
+}
+
+@keyframes application-card-neon {
+  0%, 100% {
+    border-color: #34d399;
+    background-color: #ecfdf5;
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55),
+      0 0 20px rgba(16, 185, 129, 0.38),
+      0 0 42px rgba(16, 185, 129, 0.18);
+  }
+  33% {
+    border-color: #22d3ee;
+    background-color: #ecfeff;
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.55),
+      0 0 20px rgba(6, 182, 212, 0.42),
+      0 0 42px rgba(6, 182, 212, 0.2);
+  }
+  66% {
+    border-color: #c084fc;
+    background-color: #faf5ff;
+    box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.55),
+      0 0 20px rgba(168, 85, 247, 0.42),
+      0 0 42px rgba(168, 85, 247, 0.2);
+  }
+}
+
+@keyframes application-action-neon {
+  0%, 100% {
+    background-color: #047857;
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.65),
+      0 0 14px rgba(16, 185, 129, 0.55);
+  }
+  33% {
+    background-color: #0e7490;
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.7),
+      0 0 14px rgba(6, 182, 212, 0.6);
+  }
+  66% {
+    background-color: #7e22ce;
+    box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.7),
+      0 0 14px rgba(168, 85, 247, 0.6);
+  }
+}
+
+@keyframes application-secondary-neon {
+  0%, 100% {
+    border-color: #10b981;
+    background-color: #ecfdf5;
+    color: #065f46;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+  }
+  33% {
+    border-color: #06b6d4;
+    background-color: #ecfeff;
+    color: #155e75;
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+  }
+  66% {
+    border-color: #a855f7;
+    background-color: #faf5ff;
+    color: #6b21a8;
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .application-card--open,
+  .application-card--open [data-local-application-status],
+  .application-card--open .application-card__apply-link,
+  .application-card--open [data-application-course-label],
+  .application-card--open [data-application-syllabus-link] {
+    animation: none;
+  }
+}
+
+
+
 /* 공통 메뉴의 사업단 안내 하위 링크 */
 .site-nav-link {
   display: inline-flex;

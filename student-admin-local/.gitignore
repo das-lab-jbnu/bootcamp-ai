@@ -1,0 +1,10 @@
+/node_modules/
+/outputs/
+/tmp/
+/이관시트/
+/local-config/
+/backups/
+.env
+.env.*
+!.env.example
+*.log
